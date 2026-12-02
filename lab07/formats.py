@@ -30,47 +30,18 @@ def csv_to_records(text: str) -> list[dict]:
 
     return result
 
-def parse_settings(lines: list[str]) -> dict:
+def parse_settings(yaml_str: str) -> dict:
     result = {}
-    list_name = ''
-
-    for line in lines:
-        line = line.split('#')[0].strip()
-
-        if line == '':
+    for line in yaml_str.strip().splitlines():
+        if not line.strip() or line.strip().startswith('#'):
             continue
-
-        if line.startswith('- ') and list_name != '':
-            value = line[2:]
-
-            result[list_name].append(value)
-            continue
-
-        if ':' in line:
-            name, value = line.split(':', 1)
-            name = name.strip()
-            value = value.strip()
-
-            if value == '':
-                result[name] = []
-                list_name = name
-            else:
-                list_name = ''
-
-                if value.lower() in ['true', 'yes']:
-                    result[name] = True
-                elif value.lower() in ['false', 'no']:
-                    result[name] = False
-                else:
-                    try:
-                        result[name] = int(value)
-                    except ValueError:
-                        try:
-                            result[name] = float(value)
-                        except ValueError:
-                            result[name] = value
-
+        
+        key, value = line.split(':', 1)
+        result[key.strip()] = value.strip()
+        
     return result
+
+
 
 
 def merge_by_key(rows: list[dict], extra: dict, key: str = "id") -> list[dict]:
@@ -83,6 +54,23 @@ def merge_by_key(rows: list[dict], extra: dict, key: str = "id") -> list[dict]:
 
     return result
 
-
 def records_to_json(records: list[dict]) -> str:
-    return json.dumps(records, ensure_ascii=False, indent=2, sort_keys=True)
+    items = []
+    for record in records:
+        pairs = []
+        for k, v in sorted(record.items()):
+            if isinstance(v, bool):
+                val = "true" if v else "false"
+            elif v is None:
+                val = "null"
+            elif isinstance(v, str):
+                val = f'"{v}"'
+            else:
+                val = str(v)
+            pairs.append(f'    "{k}": {val}')
+        items.append("  {\n" + ",\n".join(pairs) + "\n  }")
+        
+    return "[\n" + ",\n".join(items) + "\n]"
+
+
+
