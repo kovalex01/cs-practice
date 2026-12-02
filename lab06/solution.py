@@ -1,29 +1,46 @@
 def count_by_extension(paths) -> dict:
-    list={}
+    result = {}
+
     for x in paths:
-        if x.count('.')==1:
-            name, r= x.rsplit('.',1)
+        name = x.split('/')[-1]
+
+        if '.' in name:
+            r = name.rsplit('.', 1)[1].lower()
         else:
-            name = x
-            r = ""
-        print(name, "123",  r)
-        list[r] = list.get(r, 0) + 1
-    return list
+            r = ''
+
+        result[r] = result.get(r, 0) + 1
+
+    return result
+
+
 def deepest_path(paths):
     paths = sorted(paths)
-    mx = 0
-    v=''
+    mx = -1
+    v = ''
+
     for x in paths:
-        mx = max(mx, x.count('/'))
-    for x in paths:
-        if x.count('/')==mx:
-            v=x
-            break
+        if x.count('/') > mx:
+            mx = x.count('/')
+            v = x
+
     return v
-def human_size(x):
+def human_size(n_bytes: int) -> str:
+    units = ['Б', 'КБ', 'МБ', 'ГБ', 'ТБ']
+    size = n_bytes
+    i = 0
+
+    while size >= 1024 and i < 4:
+        size = size / 1024
+        i += 1
+
+    if i == 0:
+        return str(size) + ' ' + units[i]
+
+    return f'{size:.1f} {units[i]}'
 
 
-paths = ["docs/report.PDF", "notes.txt", "docs/img/logo.png", "Makefile"]
 
-#print(count_by_extension(paths))
-print(deepest_path(paths))
+
+
+
