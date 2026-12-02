@@ -10,6 +10,9 @@ def csv_to_records(text: str) -> list[dict]:
     headers = lines[0].split(',')
     result = []
 
+    for i in range(len(headers)):
+        headers[i] = headers[i].strip()
+
     for line in lines[1:]:
         if line == '':
             continue
@@ -19,14 +22,13 @@ def csv_to_records(text: str) -> list[dict]:
 
         for i in range(len(headers)):
             if i < len(values):
-                record[headers[i]] = values[i]
+                record[headers[i]] = values[i].strip()
             else:
                 record[headers[i]] = ''
 
         result.append(record)
 
     return result
-
 
 def parse_settings(lines: list[str]) -> dict:
     result = {}
